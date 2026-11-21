@@ -26,6 +26,7 @@ import { DEFAULT_SETTINGS, loadHistory, loadSettings, saveHistory, saveSettings,
 import { EMPTY_PROGRESS, type Job } from './src/types';
 import { extractUrls, normaliseServerUrl } from './src/urls';
 import type { Progress } from './src/sse';
+import { BackgroundSetupModal, backgroundSummary, useBackgroundStatus } from './src/BackgroundSetup';
 
 const fetchImpl = expoFetch as unknown as FetchLike;
 
@@ -319,6 +320,9 @@ function SettingsView({ c, initial, onSave }: { c: Palette; initial: Settings; o
   const [s, setS] = useState(initial);
   const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
   const [testing, setTesting] = useState(false);
+  const [bgOpen, setBgOpen] = useState(false);
+  const bg = useBackgroundStatus();
+  const bgSummary = backgroundSummary(bg.exempt, bg.manual);
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => setS((p) => ({ ...p, [k]: v }));
   const normalised = useMemo(() => ({ ...s, serverUrl: normaliseServerUrl(s.serverUrl) }), [s]);
 
@@ -368,6 +372,28 @@ function SettingsView({ c, initial, onSave }: { c: Palette; initial: Settings; o
               </View>
               <Switch value={s.autoImport} onValueChange={(v) => set('autoImport', v)} />
             </View>
+
+            {Platform.OS === 'android' && (
+              <>
+                <Text style={[styles.section, { color: c.muted }]}>Background imports</Text>
+                <Text style={{ color: bgSummary.ok ? c.ok : c.muted, marginBottom: 4 }}>
+                  {bgSummary.ok ? '✓ ' : ''}
+                  {bgSummary.text}
+                </Text>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.button,
+                    { backgroundColor: 'transparent', borderWidth: 1, borderColor: c.accent, opacity: pressed ? 0.7 : 1 },
+                  ]}
+                  onPress={() => setBgOpen(true)}
+                >
+                  <Text style={[styles.buttonText, { color: c.accent }]}>
+                    {bgSummary.ok ? 'Review background settings' : 'Allow running in background…'}
+                  </Text>
+                </Pressable>
+                <BackgroundSetupModal visible={bgOpen} onClose={() => setBgOpen(false)} c={c} status={bg} />
+              </>
+            )}
 
             <Text style={[styles.section, { color: c.muted }]}>Reverse proxy auth (optional)</Text>
             {field('Header name', 'authHeaderName', { placeholder: 'e.g. Authorization or X-Api-Key' })}

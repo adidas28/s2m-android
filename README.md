@@ -65,7 +65,24 @@ share-intent module is native code.
 3. Tap **Test connection**. It fetches `/manifest.webmanifest` and checks that the server is Social To Mealie.
 4. Optionally set default tags. You can also turn off **Import shared links immediately** if you want to
    review each link first.
-5. Save. Now share a reel or TikTok to **Social to Mealie**.
+5. Tap **Allow running in background…** and follow the steps (see below).
+6. Save. Now share a reel or TikTok to **Social to Mealie**.
+
+## Background imports (Android)
+
+Settings → **Background imports** shows whether Android may pause the app, and opens a walkthrough of
+Android's own settings:
+
+1. **Turn off battery optimization.** Opens the system "Let app always run in background?" prompt. The
+   app reads the result, so this step ticks itself off. This uses the
+   `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` permission. Google Play restricts that permission, but it's fine
+   for a sideloaded app.
+2. **Allow background usage.** Opens App info, where you set Battery to *Unrestricted* (and turn on "Allow
+   background usage" on Android 14+). Android doesn't let apps read this setting, so you tick it yourself.
+3. **Phone-maker extras.** Only shown on Samsung, Xiaomi, OnePlus, Huawei, Oppo/Realme, Vivo, Sony and
+   similar phones. It gives the extra setting for that brand and a link to its dontkillmyapp.com page.
+
+The status refreshes whenever you come back from Android settings.
 
 ## iOS (later)
 
@@ -82,7 +99,8 @@ The same codebase builds for iOS. `expo-share-intent` generates a Share Extensio
 
 - The server cancels an import if the connection drops partway through. Switching back to Instagram while
   an import runs is usually fine, because Android keeps the app process alive for a while. If the OS kills
-  the app mid-import, the job shows "Interrupted". Tap Retry.
+  the app mid-import, the job shows "Interrupted". Tap Retry. The Background imports walkthrough makes this
+  much less likely.
 - For image-only posts (no audio), "Transcribe" keeps spinning until the recipe step completes. The server
   never reports that step for those posts.
 - Social To Mealie has no authentication of its own. If you expose it beyond your LAN, put it behind a
@@ -96,6 +114,8 @@ src/api.ts         POST /api/get-url (SSE) client + connection test
 src/sse.ts         chunk-safe Server-Sent Events parser
 src/urls.ts        pulls links out of shared text ("Check out this reel! https://…")
 src/storage.ts     settings (AsyncStorage + SecureStore) and history
+src/background.ts  battery-optimization status + Android settings intents
+src/BackgroundSetup.tsx  the "Run in background" walkthrough
 app.json           share-intent, cleartext HTTP, bundle IDs
 .github/workflows/android.yml   APK build
 ```

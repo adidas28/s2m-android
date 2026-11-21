@@ -51,7 +51,7 @@ export async function loadHistory(): Promise<Job[]> {
     // Anything that was mid-flight when the app was killed can't be resumed.
     return jobs.map((j) =>
       j.status === 'running' || j.status === 'queued'
-        ? { ...j, status: 'failed', error: 'Interrupted — the app was closed before it finished.' }
+        ? { ...j, status: 'failed', error: 'Interrupted: the app was closed before it finished. Settings → Background imports can prevent this.' }
         : j,
     );
   } catch {
