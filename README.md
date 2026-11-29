@@ -55,9 +55,9 @@ The app isn't on Google Play. You install the APK file directly, which Android c
 
 Pick whichever is easiest:
 
-- **From a GitHub Release (easiest on the phone).** Once you've pushed a tag such as `v1.0.0` (see
-  [Building the APK](#building-the-apk)), open the repo's **Releases** page in the phone's browser. Tap
-  `social-to-mealie-<version>.apk` to download it.
+- **From GitHub Releases (easiest on the phone).** Every build publishes a Release. In the phone's browser,
+  open [the latest release](https://github.com/adidas28/s2m-android/releases/latest) and tap
+  `social-to-mealie-<version>-build<N>.apk` to download it.
 - **From a GitHub Actions run.** Open **Actions → Build Android APK →** the latest run. Download the
   `social-to-mealie-apk` artifact. It arrives as a `.zip`, so unzip it and copy the `.apk` to the phone with
   USB, Google Drive, email or similar.
@@ -200,15 +200,15 @@ memory. If that happens, tap **Retry**.
 
 1. Push this folder to a GitHub repo. A private repo is fine.
 2. The **Build Android APK** workflow runs on every push to `main`. You can also start it by hand from the
-   **Actions** tab. Each run uploads a `social-to-mealie-apk` artifact.
-3. To publish a release with the APK attached, which is easiest for downloading on the phone, push a tag:
+   **Actions** tab (**Run workflow**).
+3. Each run publishes a GitHub Release named `v<version>-build.<run number>`, with the APK attached, and marks
+   it **Latest**. So `https://github.com/<you>/<repo>/releases/latest` always has the newest APK. The APK is
+   also uploaded as a `social-to-mealie-apk` artifact on the run.
+4. For a release with a cleaner name, push a tag such as `v1.1.0`. That run uses the tag as the release name.
 
-   ```bash
-   git tag v1.0.0 && git push origin v1.0.0
-   ```
-
-The first build takes about 15–20 minutes. Later builds are faster because Gradle's cache is reused. To change
-the version shown in the APK name, edit `version` in `app.json`.
+A build takes about 15–20 minutes. To change the version shown in the release and APK name, edit `version` in
+`app.json`. Each build automatically gets a higher internal Android version number (`versionCode`), so a newer
+APK always installs as an update.
 
 ### Signing
 
