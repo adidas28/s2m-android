@@ -16,6 +16,7 @@ import {
   useColorScheme,
   View,
 } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 import { StatusBar } from 'expo-status-bar';
 import { fetch as expoFetch } from 'expo/fetch';
 import { ShareIntentProvider, useShareIntentContext } from 'expo-share-intent';
@@ -247,10 +248,11 @@ function recipeLink(reported: string, mealieUrl: string): string {
 
 function JobCard({ c, job, mealieUrl, onRetry, onRemove }: { c: Palette; job: Job; mealieUrl: string; onRetry: () => void; onRemove: () => void }) {
   const busy = job.status === 'running' || job.status === 'queued';
+  const [copied, setCopied] = useState(false);
   return (
     <View style={[styles.card, { backgroundColor: c.card, borderColor: c.border }]}>
       {job.recipe ? (
-        <Pressable style={styles.recipeRow} onPress={() => Linking.openURL(recipeLink(job.recipe!.url, mealieUrl))}>
+        <View style={styles.recipeRow}>
           {!!job.recipe.imageUrl && <Image source={{ uri: job.recipe.imageUrl }} style={styles.thumb} />}
           <View style={styles.flex}>
             <Text style={[styles.recipeName, { color: c.text }]} numberOfLines={2}>
@@ -259,9 +261,34 @@ function JobCard({ c, job, mealieUrl, onRetry, onRemove }: { c: Palette; job: Jo
             <Text style={{ color: c.muted }} numberOfLines={2}>
               {job.recipe.description}
             </Text>
-            <Text style={[styles.small, { color: c.accent }]}>Open in Mealie ›</Text>
+            <View style={styles.linkActions}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Copy recipe link"
+                hitSlop={8}
+                style={[styles.iconButton, { borderColor: c.border }]}
+                onPress={async () => {
+                  await Clipboard.setStringAsync(recipeLink(job.recipe!.url, mealieUrl));
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 1500);
+                }}
+              >
+                <Text style={styles.iconGlyph}>{copied ? '✅' : '📋'}</Text>
+                <Text style={[styles.small, { color: c.accent }]}>{copied ? 'Copied' : 'Copy link'}</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Open recipe in Mealie"
+                hitSlop={8}
+                style={[styles.iconButton, { borderColor: c.border }]}
+                onPress={() => Linking.openURL(recipeLink(job.recipe!.url, mealieUrl))}
+              >
+                <Text style={styles.iconGlyph}>🔗</Text>
+                <Text style={[styles.small, { color: c.accent }]}>Open</Text>
+              </Pressable>
+            </View>
           </View>
-        </Pressable>
+        </View>
       ) : (
         <Text style={[styles.url, { color: c.text }]} numberOfLines={2}>
           {job.url}
@@ -500,6 +527,9 @@ const styles = StyleSheet.create({
   error: { marginTop: 8 },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 20, marginTop: 10 },
   recipeRow: { flexDirection: 'row', gap: 12 },
+  linkActions: { flexDirection: 'row', gap: 8, marginTop: 8 },
+  iconButton: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
+  iconGlyph: { fontSize: 14 },
   thumb: { width: 72, height: 72, borderRadius: 8, backgroundColor: '#0002' },
   recipeName: { fontSize: 16, fontWeight: '600', marginBottom: 2 },
 });
