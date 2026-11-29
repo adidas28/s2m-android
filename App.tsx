@@ -222,7 +222,7 @@ function Main() {
             }
             renderItem={({ item }) => (
               <JobCard
-                serverUrl={settings.serverUrl}
+                mealieUrl={settings.mealieUrl}
                 c={c}
                 job={item}
                 onRetry={() => updateJob(item.id, { status: 'queued', error: undefined })}
@@ -238,19 +238,19 @@ function Main() {
 
 // ---------------------------------------------------------------------------
 
-/** Swap the origin of the server-reported recipe link for the configured server URL, keeping the path. */
-function recipeLink(reported: string, serverUrl: string): string {
+/** Swap the origin of the server-reported recipe link for the configured Mealie URL, keeping the path. */
+function recipeLink(reported: string, mealieUrl: string): string {
   const m = reported.match(/^https?:\/\/[^/?#]+(.*)$/i);
-  const base = serverUrl.trim().replace(/\/+$/, '');
+  const base = mealieUrl.trim().replace(/\/+$/, '');
   return m && base ? base + m[1] : reported;
 }
 
-function JobCard({ c, job, serverUrl, onRetry, onRemove }: { c: Palette; job: Job; serverUrl: string; onRetry: () => void; onRemove: () => void }) {
+function JobCard({ c, job, mealieUrl, onRetry, onRemove }: { c: Palette; job: Job; mealieUrl: string; onRetry: () => void; onRemove: () => void }) {
   const busy = job.status === 'running' || job.status === 'queued';
   return (
     <View style={[styles.card, { backgroundColor: c.card, borderColor: c.border }]}>
       {job.recipe ? (
-        <Pressable style={styles.recipeRow} onPress={() => Linking.openURL(recipeLink(job.recipe!.url, serverUrl))}>
+        <Pressable style={styles.recipeRow} onPress={() => Linking.openURL(recipeLink(job.recipe!.url, mealieUrl))}>
           {!!job.recipe.imageUrl && <Image source={{ uri: job.recipe.imageUrl }} style={styles.thumb} />}
           <View style={styles.flex}>
             <Text style={[styles.recipeName, { color: c.text }]} numberOfLines={2}>
@@ -346,7 +346,7 @@ function SettingsView({ c, initial, onSave }: { c: Palette; initial: Settings; o
     }
   };
 
-  const field = (label: string, key: 'serverUrl' | 'defaultTags' | 'authHeaderName' | 'authHeaderValue', props = {}) => (
+  const field = (label: string, key: 'serverUrl' | 'mealieUrl' | 'defaultTags' | 'authHeaderName' | 'authHeaderValue', props = {}) => (
     <View style={styles.field}>
       <Text style={[styles.label, { color: c.muted }]}>{label}</Text>
       <TextInput
@@ -367,6 +367,10 @@ function SettingsView({ c, initial, onSave }: { c: Palette; initial: Settings; o
           <View style={[styles.card, { backgroundColor: c.card, borderColor: c.border }]}>
             {field('Social To Mealie server URL', 'serverUrl', {
               placeholder: 'https://social-to-mealie.example.com or http://192.168.1.10:4000',
+              keyboardType: 'url',
+            })}
+            {field('Mealie URL (optional, for "Open in Mealie" links)', 'mealieUrl', {
+              placeholder: 'https://mealie.example.com',
               keyboardType: 'url',
             })}
             {field('Default tags (comma-separated)', 'defaultTags', { placeholder: 'e.g. social, to-try' })}

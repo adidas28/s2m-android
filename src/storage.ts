@@ -4,6 +4,8 @@ import type { Job } from './types';
 
 export type Settings = {
   serverUrl: string;
+  /** Optional public Mealie address used for "Open in Mealie" links (overrides the server-reported origin). */
+  mealieUrl: string;
   /** Comma-separated Mealie tags sent with every import. */
   defaultTags: string;
   /** Start the import as soon as a link is shared in. */
@@ -15,6 +17,7 @@ export type Settings = {
 
 export const DEFAULT_SETTINGS: Settings = {
   serverUrl: '',
+  mealieUrl: '',
   defaultTags: '',
   autoImport: true,
   authHeaderName: '',
