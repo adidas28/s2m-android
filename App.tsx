@@ -241,9 +241,10 @@ function Main() {
 
 /** Swap the origin of the server-reported recipe link for the configured Mealie URL, keeping the path. */
 function recipeLink(reported: string, mealieUrl: string): string {
-  const m = reported.match(/^https?:\/\/[^/?#]+(.*)$/i);
+  const cleaned = reported.replace(/["“”]/g, '');
+  const m = cleaned.match(/^https?:\/\/[^/?#]+(.*)$/i);
   const base = mealieUrl.trim().replace(/\/+$/, '');
-  return m && base ? base + m[1] : reported;
+  return m && base ? base + m[1] : cleaned;
 }
 
 function JobCard({ c, job, mealieUrl, onRetry, onRemove }: { c: Palette; job: Job; mealieUrl: string; onRetry: () => void; onRemove: () => void }) {
