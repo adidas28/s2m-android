@@ -222,6 +222,7 @@ function Main() {
             }
             renderItem={({ item }) => (
               <JobCard
+                serverUrl={settings.serverUrl}
                 c={c}
                 job={item}
                 onRetry={() => updateJob(item.id, { status: 'queued', error: undefined })}
@@ -237,12 +238,19 @@ function Main() {
 
 // ---------------------------------------------------------------------------
 
-function JobCard({ c, job, onRetry, onRemove }: { c: Palette; job: Job; onRetry: () => void; onRemove: () => void }) {
+/** Swap the origin of the server-reported recipe link for the configured server URL, keeping the path. */
+function recipeLink(reported: string, serverUrl: string): string {
+  const m = reported.match(/^https?:\/\/[^/?#]+(.*)$/i);
+  const base = serverUrl.trim().replace(/\/+$/, '');
+  return m && base ? base + m[1] : reported;
+}
+
+function JobCard({ c, job, serverUrl, onRetry, onRemove }: { c: Palette; job: Job; serverUrl: string; onRetry: () => void; onRemove: () => void }) {
   const busy = job.status === 'running' || job.status === 'queued';
   return (
     <View style={[styles.card, { backgroundColor: c.card, borderColor: c.border }]}>
       {job.recipe ? (
-        <Pressable style={styles.recipeRow} onPress={() => Linking.openURL(job.recipe!.url)}>
+        <Pressable style={styles.recipeRow} onPress={() => Linking.openURL(recipeLink(job.recipe!.url, serverUrl))}>
           {!!job.recipe.imageUrl && <Image source={{ uri: job.recipe.imageUrl }} style={styles.thumb} />}
           <View style={styles.flex}>
             <Text style={[styles.recipeName, { color: c.text }]} numberOfLines={2}>
