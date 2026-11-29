@@ -3,13 +3,13 @@
     "name": "Social to Mealie",
     "slug": "social-to-mealie-share",
     "scheme": "socialtomealie",
-    "version": "1.0.0",
+    "version": "1.0.0-rc.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.adirosenblum.socialtomealie",
+      "bundleIdentifier": "com.bewareofthephog.socialtomealie",
       "infoPlist": {
         "NSAppTransportSecurity": {
           "NSAllowsArbitraryLoads": true
@@ -17,7 +17,7 @@
       }
     },
     "android": {
-      "package": "com.adirosenblum.socialtomealie",
+      "package": "com.bewareofthephog.socialtomealie",
       "adaptiveIcon": {
         "backgroundColor": "#E58325",
         "foregroundImage": "./assets/android-icon-foreground.png",
